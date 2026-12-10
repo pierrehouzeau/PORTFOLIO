@@ -6,6 +6,25 @@
   });
 
   document.addEventListener('includes-loaded', ()=>{
+    const themeToggle = document.getElementById('themeToggle');
+    if (themeToggle) {
+      const root = document.documentElement;
+      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+      const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : systemTheme.matches;
+      const syncButton = () => themeToggle.setAttribute('aria-pressed', String(isDark()));
+
+      themeToggle.addEventListener('click', () => {
+        root.dataset.theme = isDark() ? 'light' : 'dark';
+        try {
+          localStorage.setItem('portfolio-theme', root.dataset.theme);
+        } catch {}
+        syncButton();
+      });
+      systemTheme.addEventListener('change', syncButton);
+      syncButton();
+      themeToggle.hidden = false;
+    }
+
     // Scroll fluide
     const links = document.querySelectorAll('nav a[href^="#"]');
     links.forEach(a=>a.addEventListener('click', e=>{
